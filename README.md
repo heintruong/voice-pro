@@ -421,6 +421,30 @@ Japanese
 - **Storage:** 20GB+ free space
 - **Internet:** Required
 
+### Verified Windows GPU Environment
+
+This branch was verified on a Windows NVIDIA setup after the upstream one-click
+installer failed with newer Python packaging tools.
+
+- **OS:** Windows 10/11 64-bit
+- **GPU:** NVIDIA GeForce RTX 3060, 12GB VRAM
+- **Driver:** NVIDIA 576.02, reporting CUDA 12.9 via `nvidia-smi`
+- **Runtime CUDA used by PyTorch:** CUDA 12.4 wheels
+- **Python:** 3.10 inside the project-local Miniconda environment
+  - The launcher creates `installer_files\env`
+  - The verified environment resolved to Python 3.10.20
+  - System Python installations launched through `py` are not used by `start.bat`
+- **PyTorch stack:** `torch==2.5.1+cu124`, `torchvision==0.20.1+cu124`, `torchaudio==2.5.1+cu124`
+- **Gradio:** `5.14.0`
+- **Required Windows tools:** Git, FFmpeg, Chocolatey, and Visual Studio 2022 C++ Build Tools or Visual Studio 2022 Community with VC tools
+- **Python build compatibility fixes used here:**
+  - `setuptools<81`, because some dependencies still import `pkg_resources`
+  - `cmake<4`, because `pyopenjtalk` uses an older CMake policy
+  - `numpy<2` and `Cython` installed before building source packages
+  - `speechbrain==1.0.3`, because `speechbrain==1.1.0` can lazy-import optional `k2` and break startup on this stack
+- **Disk space:** plan for at least 35GB free. The first run downloads the 9GB
+  `CosyVoice2-0.5B` archive plus PyTorch/CUDA wheels and model assets.
+
 
 
 ## 📀 Installation
@@ -443,7 +467,11 @@ git clone https://github.com/abus-aikorea/voice-pro.git
    - Don’t close the command window
 2. 🚀 **start.bat**
    - Launches Voice-Pro WebUI
+   - Creates and uses the embedded Miniconda environment at **installer_files\env**
+   - Uses Python 3.10 from that embedded environment, not the system `py` launcher
+   - Loads the Visual Studio C++ developer environment automatically when VC tools are installed
    - First run installs dependencies (1+ hour)
+   - First run also downloads model assets, including the 9GB **CosyVoice2-0.5B** package
    - Retry after deleting **installer_files** if issues arise
 
 ### 3. Update
@@ -567,4 +595,3 @@ ABUS Customer Service
 
 ## ©️ Copyright
   <img src="docs/images/ABUS-logo.jpg" width="100" height="100"> by [ABUS](https://www.wctokyoseoul.com)
-

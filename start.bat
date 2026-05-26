@@ -40,6 +40,20 @@ echo Command line: %*
 
 cd /D "%~dp0"
 set PATH=%PATH%;%SystemRoot%\system32
+
+where cl >nul 2>&1
+if "%ERRORLEVEL%" NEQ "0" (
+	set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+	if exist "!VSWHERE!" (
+		for /f "usebackq tokens=*" %%i in (`"!VSWHERE!" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+		if defined VSINSTALL (
+			if exist "!VSINSTALL!\Common7\Tools\VsDevCmd.bat" (
+				call "!VSINSTALL!\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+			)
+		)
+	)
+)
+
 echo "%CD%"| findstr /C:" " >nul && echo This script relies on Miniconda which can not be silently installed under a path with spaces. && goto end
 
 

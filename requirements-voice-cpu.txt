@@ -5,6 +5,7 @@ wget
 openai-whisper==20240930
 faster-whisper==1.1.0
 whisperx==3.3.1
+speechbrain==1.0.3
 whisper-timestamped==1.15.8
 matplotlib
 ffmpeg-python==0.2.0

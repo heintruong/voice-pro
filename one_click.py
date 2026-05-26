@@ -309,7 +309,8 @@ class OneClick():
         requirements_file = f'requirements-{app_name}-gpu.txt' if selected_gpu=="NVIDIA" else f'requirements-{app_name}-cpu.txt'
         cls.oc_print_big_message(f"Install/Update webui requirements from file: {requirements_file}")
         
-        cmd = f"python -m pip install -r {requirements_file}"
+        cls.oc_run_cmd('python -m pip install "setuptools<81" wheel "numpy<2" Cython "cmake<4"', assert_success=True, environment=True)
+        cmd = f"python -m pip install --no-build-isolation -r {requirements_file}"
         cmd = cmd + " --upgrade" if is_update else cmd
         cls.oc_run_cmd(cmd, assert_success=True, environment=True)
         
@@ -453,4 +454,3 @@ class OneClick():
     def launch_webui(cls, app_file):
         print("Start the program...")
         cls.oc_run_cmd(f"python {app_file}", environment=True) 
-
